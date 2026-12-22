@@ -6,7 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/schema"
 	"github.com/simesaba80/toybox-back/internal/usecase"
@@ -35,7 +35,7 @@ func NewAssetController(assetUsecase usecase.IAssetUseCase) *AssetController {
 // @Failure 500 {object} echo.HTTPError
 // @Security BearerAuth
 // @Router /auth/works/asset [post]
-func (ac *AssetController) UploadAsset(c echo.Context) error {
+func (ac *AssetController) UploadAsset(c *echo.Context) error {
 	user := c.Get("user").(*jwt.Token)
 	claims := user.Claims.(*schema.JWTCustomClaims)
 	userID, err := uuid.Parse(claims.UserID)
@@ -51,13 +51,13 @@ func (ac *AssetController) UploadAsset(c echo.Context) error {
 	}
 	asset, err := ac.assetUsecase.UploadFile(c.Request().Context(), file, userID)
 	if err != nil {
-		c.Logger().Error("Failed to upload asset: %w", err)
+		c.Logger().Error("Failed to upload asset", "error", err)
 		return handleAssetError(c, err)
 	}
 	return c.JSON(http.StatusOK, schema.ToUploadAssetResponse(asset))
 }
 
-func handleAssetError(c echo.Context, err error) error {
+func handleAssetError(c *echo.Context, err error) error {
 	switch {
 	case errors.Is(err, domainerrors.ErrInvalidRequestBody):
 		return echo.NewHTTPError(http.StatusBadRequest, "無効なリクエストです")
@@ -72,6 +72,6 @@ func handleAssetError(c echo.Context, err error) error {
 	case errors.Is(err, domainerrors.ErrFailedToCreateAsset):
 		return echo.NewHTTPError(http.StatusInternalServerError, "アセットの作成に失敗しました")
 	}
-	c.Logger().Error("Failed to upload asset: %w", err)
+	c.Logger().Error("Failed to upload asset", "error", err)
 	return echo.NewHTTPError(http.StatusInternalServerError, "サーバーエラーが発生しました")
 }

@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/simesaba80/toybox-back/internal/interface/schema"
 )
 
@@ -39,7 +39,7 @@ func NewLegacyProxyController(proxyHandler http.Handler, setupErr error) *Legacy
 // @Failure 502 {object} schema.LegacyProxyErrorResponse
 // @Failure 503 {object} schema.LegacyProxyErrorResponse
 // @Router /api/v1/works [get]
-func (lc *LegacyProxyController) GetWorksV1(c echo.Context) error {
+func (lc *LegacyProxyController) GetWorksV1(c *echo.Context) error {
 	return lc.serve(c)
 }
 
@@ -58,7 +58,7 @@ func (lc *LegacyProxyController) GetWorksV1(c echo.Context) error {
 // @Failure 502 {object} schema.LegacyProxyErrorResponse
 // @Failure 503 {object} schema.LegacyProxyErrorResponse
 // @Router /api/v2/works [get]
-func (lc *LegacyProxyController) GetWorksV2(c echo.Context) error {
+func (lc *LegacyProxyController) GetWorksV2(c *echo.Context) error {
 	return lc.serve(c)
 }
 
@@ -75,7 +75,7 @@ func (lc *LegacyProxyController) GetWorksV2(c echo.Context) error {
 // @Failure 502 {object} schema.LegacyProxyErrorResponse
 // @Failure 503 {object} schema.LegacyProxyErrorResponse
 // @Router /api/v1/blogs [get]
-func (lc *LegacyProxyController) GetBlogs(c echo.Context) error {
+func (lc *LegacyProxyController) GetBlogs(c *echo.Context) error {
 	return lc.serve(c)
 }
 
@@ -89,14 +89,14 @@ func (lc *LegacyProxyController) GetBlogs(c echo.Context) error {
 // @Failure 502 {object} schema.LegacyProxyErrorResponse
 // @Failure 503 {object} schema.LegacyProxyErrorResponse
 // @Router /api/v1/blogs/{blog_id} [get]
-func (lc *LegacyProxyController) GetBlog(c echo.Context) error {
+func (lc *LegacyProxyController) GetBlog(c *echo.Context) error {
 	return lc.serve(c)
 }
 
-func (lc *LegacyProxyController) serve(c echo.Context) error {
+func (lc *LegacyProxyController) serve(c *echo.Context) error {
 	if lc.setupErr != nil || lc.proxyHandler == nil {
 		if lc.setupErr != nil {
-			c.Logger().Error(lc.setupErr)
+			c.Logger().Error("legacy ToyBox proxy is not available", "error", lc.setupErr)
 		}
 		return c.JSON(http.StatusServiceUnavailable, schema.LegacyProxyErrorResponse{Message: legacyProxyUnavailableMessage})
 	}
