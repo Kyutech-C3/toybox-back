@@ -1,6 +1,7 @@
 services:
   app:
     container_name: app
+    restart: unless-stopped
     build:
       context: .
       dockerfile: ./docker/air.dockerfile
@@ -23,6 +24,7 @@ services:
 
   db:
     container_name: db
+    restart: unless-stopped
     image: postgres:17.6
     volumes:
       - dbdata:/var/lib/postgresql/data
@@ -43,6 +45,7 @@ services:
 
   localstack-s3:
     container_name: localstack-s3
+    restart: unless-stopped
     image: localstack/localstack:4.13.1
     env_file:
       - .env
