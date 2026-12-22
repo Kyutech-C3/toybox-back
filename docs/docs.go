@@ -1400,7 +1400,9 @@ const docTemplate = `{
         "echo.HTTPError": {
             "type": "object",
             "properties": {
-                "message": {}
+                "message": {
+                    "type": "string"
+                }
             }
         },
         "github_com_simesaba80_toybox-back_internal_interface_schema.AssetResponse": {
