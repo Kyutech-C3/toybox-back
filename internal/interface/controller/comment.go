@@ -6,7 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/schema"
 	"github.com/simesaba80/toybox-back/internal/usecase"
@@ -35,7 +35,7 @@ func NewCommentController(commentUsecase usecase.ICommentUsecase) *CommentContro
 // @Failure 500 {object} echo.HTTPError
 // @Router /works/{work_id}/comments [get]
 // @Security BearerAuth
-func (cc *CommentController) GetCommentsByWorkID(c echo.Context) error {
+func (cc *CommentController) GetCommentsByWorkID(c *echo.Context) error {
 	workIDStr := c.Param("work_id")
 	workID, err := uuid.Parse(workIDStr)
 	if err != nil {
@@ -57,7 +57,7 @@ func (cc *CommentController) GetCommentsByWorkID(c echo.Context) error {
 
 	comments, err := cc.commentUsecase.GetCommentsByWorkID(c.Request().Context(), workID, userID)
 	if err != nil {
-		c.Logger().Error("CommentUsecase.GetCommentsByWorkID error:", err)
+		c.Logger().Error("CommentUsecase.GetCommentsByWorkID error", "error", err)
 		return handleCommentError(c, err)
 	}
 
@@ -79,7 +79,7 @@ func (cc *CommentController) GetCommentsByWorkID(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Router /works/{work_id}/comments [post]
 // @Security BearerAuth
-func (cc *CommentController) CreateComment(c echo.Context) error {
+func (cc *CommentController) CreateComment(c *echo.Context) error {
 	workIDStr := c.Param("work_id")
 	workID, err := uuid.Parse(workIDStr)
 	if err != nil {
@@ -88,7 +88,7 @@ func (cc *CommentController) CreateComment(c echo.Context) error {
 
 	var input schema.CreateCommentRequest
 	if err := c.Bind(&input); err != nil {
-		c.Logger().Error("Bind error:", err)
+		c.Logger().Error("Bind error", "error", err)
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid request body")
 	}
 	if err := c.Validate(&input); err != nil {
@@ -116,14 +116,14 @@ func (cc *CommentController) CreateComment(c echo.Context) error {
 		input.ReplyAt,
 	)
 	if err != nil {
-		c.Logger().Error("CommentUsecase.CreateComment error:", err)
+		c.Logger().Error("CommentUsecase.CreateComment error", "error", err)
 		return handleCommentError(c, err)
 	}
 
 	return c.JSON(http.StatusCreated, schema.ToCreateCommentResponse(createdComment))
 }
 
-func handleCommentError(c echo.Context, err error) error {
+func handleCommentError(c *echo.Context, err error) error {
 	var httpErr *echo.HTTPError
 	if errors.As(err, &httpErr) {
 		return httpErr
@@ -148,6 +148,6 @@ func handleCommentError(c echo.Context, err error) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "返信先のコメントが不正です")
 	}
 
-	c.Logger().Error("Comment error:", err)
+	c.Logger().Error("Comment error", "error", err)
 	return echo.NewHTTPError(http.StatusInternalServerError, "サーバーエラーが発生しました")
 }

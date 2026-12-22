@@ -12,8 +12,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 	"github.com/simesaba80/toybox-back/internal/domain/entity"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/controller"
@@ -198,7 +198,7 @@ func TestAssetController_UploadAsset(t *testing.T) {
 				UserID: tt.userID.String(),
 			})
 
-			e.POST("/works/asset", func(c echo.Context) error {
+			e.POST("/works/asset", func(c *echo.Context) error {
 				c.Set("user", token)
 				return assetController.UploadAsset(c)
 			})
@@ -229,10 +229,10 @@ func TestAssetController_UploadAsset_BodyLimitWithoutContentLength(t *testing.T)
 		UserID: uuid.NewString(),
 	})
 
-	e.POST("/works/asset", func(c echo.Context) error {
+	e.POST("/works/asset", func(c *echo.Context) error {
 		c.Set("user", token)
 		return assetController.UploadAsset(c)
-	}, middleware.BodyLimit("1KiB"))
+	}, middleware.BodyLimit(1024)) // 1KiB
 
 	req := newAssetUploadRequestWithContent(t, "/works/asset", true, bytes.Repeat([]byte("a"), 8*1024))
 	req.ContentLength = -1

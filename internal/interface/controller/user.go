@@ -6,7 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/schema"
@@ -30,10 +30,10 @@ func NewUserController(userusecase usecase.IUserUseCase) *UserController {
 // @Produce  json
 // @Success 200 {object} schema.UserListResponse
 // @Router /users [get]
-func (uc *UserController) GetAllUsers(c echo.Context) error {
+func (uc *UserController) GetAllUsers(c *echo.Context) error {
 	users, err := uc.userusecase.GetAllUser(c.Request().Context())
 	if err != nil {
-		c.Logger().Error("Failed to get all users:", err)
+		c.Logger().Error("Failed to get all users", "error", err)
 		return handleUserError(err)
 	}
 
@@ -56,7 +56,7 @@ func (uc *UserController) GetAllUsers(c echo.Context) error {
 // @Failure 404 {object} echo.HTTPError
 // @Failure 500 {object} echo.HTTPError
 // @Router /users/{id} [get]
-func (uc *UserController) GetUserByID(c echo.Context) error {
+func (uc *UserController) GetUserByID(c *echo.Context) error {
 	idStr := c.Param("id")
 	id, err := uuid.Parse(idStr)
 	if err != nil {
@@ -64,7 +64,7 @@ func (uc *UserController) GetUserByID(c echo.Context) error {
 	}
 	user, err := uc.userusecase.GetByUserID(c.Request().Context(), id)
 	if err != nil {
-		c.Logger().Error("Failed to get user by ID:", err)
+		c.Logger().Error("Failed to get user by ID", "error", err)
 		return handleUserError(err)
 	}
 	return c.JSON(http.StatusOK, schema.ToUserResponse(user))
@@ -81,7 +81,7 @@ func (uc *UserController) GetUserByID(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Router /auth/users/me [get]
 // @Security BearerAuth
-func (uc *UserController) GetCurrentUser(c echo.Context) error {
+func (uc *UserController) GetCurrentUser(c *echo.Context) error {
 	token := c.Get("user").(*jwt.Token)
 	claims := token.Claims.(*schema.JWTCustomClaims)
 	userID, err := uuid.Parse(claims.UserID)
@@ -113,7 +113,7 @@ func (uc *UserController) GetCurrentUser(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Router /auth/users [patch]
 // @Security BearerAuth
-func (uc *UserController) UpdateUser(c echo.Context) error {
+func (uc *UserController) UpdateUser(c *echo.Context) error {
 	user := c.Get("user").(*jwt.Token)
 	claims := user.Claims.(*schema.JWTCustomClaims)
 	userID, err := uuid.Parse(claims.UserID)
@@ -146,7 +146,7 @@ func (uc *UserController) UpdateUser(c echo.Context) error {
 
 	newUser, err := uc.userusecase.UpdateUser(c.Request().Context(), userID, input.DisplayName, input.Profile, input.XUsername, input.GithubID, avatar)
 	if err != nil {
-		c.Logger().Error("Failed to update user:", err)
+		c.Logger().Error("Failed to update user", "error", err)
 		return handleUserError(err)
 	}
 	return c.JSON(http.StatusOK, schema.ToUserResponse(newUser))

@@ -18,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/labstack/echo/v5"
 	_ "github.com/simesaba80/toybox-back/docs"
 	"github.com/simesaba80/toybox-back/internal/di"
 	"github.com/simesaba80/toybox-back/internal/infrastructure/config"
@@ -39,20 +40,19 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	go func() {
-		if err := e.Start(":8080"); err != nil && err != http.ErrServerClosed {
-			e.Logger.Errorf("shutting down the server: %v", err)
-			stop()
-		}
-	}()
-
+	sc := echo.StartConfig{
+		Address:         ":8080",
+		GracefulTimeout: 10 * time.Second,
+		BeforeServeFunc: func(s *http.Server) error {
+			// Echo v5の既定値(30秒)では大容量アセットのアップロードが途中で切断されるため無効にする
+			s.ReadTimeout = 0
+			s.ReadHeaderTimeout = 30 * time.Second
+			return nil
+		},
+	}
 	// シグナルを受信するまでブロックします
-	<-ctx.Done()
-
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	if err := e.Shutdown(ctx); err != nil {
-		e.Logger.Fatal(err)
+	if err := sc.Start(ctx, e); err != nil {
+		e.Logger.Error("failed to start server", "error", err)
 	}
 
 	log.Println("Process finished.")

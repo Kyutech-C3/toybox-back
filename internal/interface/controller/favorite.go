@@ -6,7 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/schema"
 	"github.com/simesaba80/toybox-back/internal/usecase"
@@ -32,24 +32,24 @@ func NewFavoriteController(favoriteUsecase usecase.IFavoriteUsecase) *FavoriteCo
 // @Failure 500 {object} echo.HTTPError
 // @Security BearerAuth
 // @Router /auth/works/:work_id/favorite [post]
-func (fc *FavoriteController) CreateFavorite(c echo.Context) error {
+func (fc *FavoriteController) CreateFavorite(c *echo.Context) error {
 	user := c.Get("user").(*jwt.Token)
 	claims := user.Claims.(*schema.JWTCustomClaims)
 	userID, err := uuid.Parse(claims.UserID)
 	if err != nil {
-		c.Logger().Error("Invalid user ID:", err)
+		c.Logger().Error("Invalid user ID", "error", err)
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid user ID")
 	}
 
 	workIDStr := c.Param("work_id")
 	workID, err := uuid.Parse(workIDStr)
 	if err != nil {
-		c.Logger().Error("Invalid work ID format:", err)
+		c.Logger().Error("Invalid work ID format", "error", err)
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid work ID format")
 	}
 	err = fc.favoriteUsecase.CreateFavorite(c.Request().Context(), workID, userID)
 	if err != nil {
-		c.Logger().Error("Failed to create favorite:", err)
+		c.Logger().Error("Failed to create favorite", "error", err)
 		return handleFavoriteError(err)
 	}
 	return c.NoContent(http.StatusCreated)
@@ -67,24 +67,24 @@ func (fc *FavoriteController) CreateFavorite(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Security BearerAuth
 // @Router /auth/works/:work_id/favorite [delete]
-func (fc *FavoriteController) DeleteFavorite(c echo.Context) error {
+func (fc *FavoriteController) DeleteFavorite(c *echo.Context) error {
 	user := c.Get("user").(*jwt.Token)
 	claims := user.Claims.(*schema.JWTCustomClaims)
 	userID, err := uuid.Parse(claims.UserID)
 	if err != nil {
-		c.Logger().Error("Invalid user ID:", err)
+		c.Logger().Error("Invalid user ID", "error", err)
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid user ID")
 	}
 
 	workIDStr := c.Param("work_id")
 	workID, err := uuid.Parse(workIDStr)
 	if err != nil {
-		c.Logger().Error("Invalid work ID format:", err)
+		c.Logger().Error("Invalid work ID format", "error", err)
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid work ID format")
 	}
 	err = fc.favoriteUsecase.DeleteFavorite(c.Request().Context(), workID, userID)
 	if err != nil {
-		c.Logger().Error("Failed to delete favorite:", err)
+		c.Logger().Error("Failed to delete favorite", "error", err)
 		return handleFavoriteError(err)
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -101,16 +101,16 @@ func (fc *FavoriteController) DeleteFavorite(c echo.Context) error {
 // @Failure 400 {object} echo.HTTPError
 // @Failure 500 {object} echo.HTTPError
 // @Router /works/:work_id/favorite [get]
-func (fc *FavoriteController) CountFavoritesByWorkID(c echo.Context) error {
+func (fc *FavoriteController) CountFavoritesByWorkID(c *echo.Context) error {
 	workIDStr := c.Param("work_id")
 	workID, err := uuid.Parse(workIDStr)
 	if err != nil {
-		c.Logger().Error("Invalid work ID format:", err)
+		c.Logger().Error("Invalid work ID format", "error", err)
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid work ID format")
 	}
 	total, err := fc.favoriteUsecase.CountFavoritesByWorkID(c.Request().Context(), workID)
 	if err != nil {
-		c.Logger().Error("Failed to count favorites by work ID:", err)
+		c.Logger().Error("Failed to count favorites by work ID", "error", err)
 		return handleFavoriteError(err)
 	}
 	return c.JSON(http.StatusOK, schema.CountFavoritesByWorkIDResponse{Total: total})
@@ -128,23 +128,23 @@ func (fc *FavoriteController) CountFavoritesByWorkID(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Security BearerAuth
 // @Router /auth/works/:work_id/favorite/is-favorite [get]
-func (fc *FavoriteController) IsFavorite(c echo.Context) error {
+func (fc *FavoriteController) IsFavorite(c *echo.Context) error {
 	workIDStr := c.Param("work_id")
 	workID, err := uuid.Parse(workIDStr)
 	if err != nil {
-		c.Logger().Error("Invalid work ID format:", err)
+		c.Logger().Error("Invalid work ID format", "error", err)
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid work ID format")
 	}
 	user := c.Get("user").(*jwt.Token)
 	claims := user.Claims.(*schema.JWTCustomClaims)
 	userID, err := uuid.Parse(claims.UserID)
 	if err != nil {
-		c.Logger().Error("Invalid user ID:", err)
+		c.Logger().Error("Invalid user ID", "error", err)
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid user ID")
 	}
 	isFavorite, err := fc.favoriteUsecase.IsFavorite(c.Request().Context(), workID, userID)
 	if err != nil {
-		c.Logger().Error("Failed to check favorite:", err)
+		c.Logger().Error("Failed to check favorite", "error", err)
 		return handleFavoriteError(err)
 	}
 	return c.JSON(http.StatusOK, schema.IsFavoriteResponse{IsFavorite: isFavorite})
