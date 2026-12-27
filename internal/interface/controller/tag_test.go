@@ -11,7 +11,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/simesaba80/toybox-back/internal/domain/entity"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/controller"
@@ -122,7 +122,7 @@ func TestTagController_GetAllTags(t *testing.T) {
 			tt.setupMock(mockUsecase)
 
 			tagController := controller.NewTagController(mockUsecase)
-			e.GET("/tags", func(c echo.Context) error {
+			e.GET("/tags", func(c *echo.Context) error {
 				if tt.withAuth {
 					token := jwt.NewWithClaims(jwt.SigningMethodHS256, &schema.JWTCustomClaims{
 						UserID: tt.claimsUser,

@@ -11,7 +11,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/simesaba80/toybox-back/internal/domain/entity"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/controller"
@@ -129,7 +129,7 @@ func TestWorkController_GetAllWorks(t *testing.T) {
 			tt.setupMock(mockWorkUsecase, tt.userID)
 
 			workController := controller.NewWorkController(mockWorkUsecase)
-			e.GET("/works", func(c echo.Context) error {
+			e.GET("/works", func(c *echo.Context) error {
 				if tt.withAuth {
 					token := jwt.NewWithClaims(jwt.SigningMethodHS256, &schema.JWTCustomClaims{
 						UserID: tt.userID.String(),
@@ -259,7 +259,7 @@ func TestWorkController_GetWorkByID(t *testing.T) {
 			tt.setupMock(mockWorkUsecase, tt.userID)
 
 			workController := controller.NewWorkController(mockWorkUsecase)
-			e.GET("/works/:work_id", func(c echo.Context) error {
+			e.GET("/works/:work_id", func(c *echo.Context) error {
 				if tt.withAuth {
 					token := jwt.NewWithClaims(jwt.SigningMethodHS256, &schema.JWTCustomClaims{
 						UserID: tt.userID.String(),
@@ -398,7 +398,7 @@ func TestWorkController_GetWorksByUserID(t *testing.T) {
 			tt.setupMock(mockWorkUsecase)
 
 			workController := controller.NewWorkController(mockWorkUsecase)
-			e.GET("/works/:user_id", func(c echo.Context) error {
+			e.GET("/works/:user_id", func(c *echo.Context) error {
 				if tt.withAuth {
 					token := jwt.NewWithClaims(jwt.SigningMethodHS256, &schema.JWTCustomClaims{
 						UserID: tt.authUserID.String(),
@@ -565,7 +565,7 @@ func TestWorkController_CreateWork(t *testing.T) {
 			})
 
 			workController := controller.NewWorkController(mockWorkUsecase)
-			e.POST("/works", func(c echo.Context) error {
+			e.POST("/works", func(c *echo.Context) error {
 				c.Set("user", token)
 				return workController.CreateWork(c)
 			})
@@ -759,7 +759,7 @@ func TestWorkController_UpdateWork(t *testing.T) {
 			})
 
 			workController := controller.NewWorkController(mockWorkUsecase)
-			e.PATCH("/auth/works/:work_id", func(c echo.Context) error {
+			e.PATCH("/auth/works/:work_id", func(c *echo.Context) error {
 				c.Set("user", token)
 				return workController.UpdateWork(c)
 			})
@@ -865,7 +865,7 @@ func TestWorkController_DeleteWork(t *testing.T) {
 			})
 
 			workController := controller.NewWorkController(mockWorkUsecase)
-			e.DELETE("/auth/works/:work_id", func(c echo.Context) error {
+			e.DELETE("/auth/works/:work_id", func(c *echo.Context) error {
 				c.Set("user", token)
 				return workController.DeleteWork(c)
 			})

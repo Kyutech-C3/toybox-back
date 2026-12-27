@@ -8,7 +8,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/schema"
 	"github.com/simesaba80/toybox-back/internal/usecase"
@@ -39,7 +39,7 @@ func NewWorkController(workUsecase usecase.IWorkUseCase) *WorkController {
 // @Failure 500 {object} echo.HTTPError
 // @Router /works [get]
 // @Security BearerAuth
-func (wc *WorkController) GetAllWorks(c echo.Context) error {
+func (wc *WorkController) GetAllWorks(c *echo.Context) error {
 	rawUser := c.Get("user")
 	var userID uuid.UUID
 	if rawUser == nil {
@@ -112,7 +112,7 @@ func (wc *WorkController) GetAllWorks(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Router /works/{work_id} [get]
 // @Security BearerAuth
-func (wc *WorkController) GetWorkByID(c echo.Context) error {
+func (wc *WorkController) GetWorkByID(c *echo.Context) error {
 	idStr := c.Param("work_id")
 	id, err := uuid.Parse(idStr)
 	if err != nil {
@@ -156,7 +156,7 @@ func (wc *WorkController) GetWorkByID(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Router /works/users/{user_id} [get]
 // @Security BearerAuth
-func (wc *WorkController) GetWorksByUserID(c echo.Context) error {
+func (wc *WorkController) GetWorksByUserID(c *echo.Context) error {
 	rawUser := c.Get("user")
 	var authenticatedUserID uuid.UUID
 	if rawUser == nil {
@@ -217,7 +217,7 @@ func (wc *WorkController) GetWorksByUserID(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Security BearerAuth
 // @Router /auth/works [post]
-func (wc *WorkController) CreateWork(c echo.Context) error {
+func (wc *WorkController) CreateWork(c *echo.Context) error {
 	var input schema.CreateWorkInput
 	user := c.Get("user").(*jwt.Token)
 	claims := user.Claims.(*schema.JWTCustomClaims)
@@ -226,7 +226,7 @@ func (wc *WorkController) CreateWork(c echo.Context) error {
 		return handleWorkError(c, domainerrors.ErrInvalidRequestBody)
 	}
 	if err := c.Bind(&input); err != nil {
-		c.Logger().Error("Bind error:", err)
+		c.Logger().Error("Bind error", "error", err)
 		return handleWorkError(c, domainerrors.ErrInvalidRequestBody)
 	}
 	if err := c.Validate(&input); err != nil {
@@ -247,7 +247,7 @@ func (wc *WorkController) CreateWork(c echo.Context) error {
 		input.CollaboratorIDs,
 	)
 	if err != nil {
-		c.Logger().Error("WorkUseCase.CreateWork error:", err)
+		c.Logger().Error("WorkUseCase.CreateWork error", "error", err)
 		return handleWorkError(c, err)
 	}
 	return c.JSON(http.StatusCreated, schema.ToCreateWorkOutput(createdWork))
@@ -268,7 +268,7 @@ func (wc *WorkController) CreateWork(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Security BearerAuth
 // @Router /auth/works/{work_id} [patch]
-func (wc *WorkController) UpdateWork(c echo.Context) error {
+func (wc *WorkController) UpdateWork(c *echo.Context) error {
 	user := c.Get("user").(*jwt.Token)
 	claims := user.Claims.(*schema.JWTCustomClaims)
 	userID, err := uuid.Parse(claims.UserID)
@@ -310,7 +310,7 @@ func (wc *WorkController) UpdateWork(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Security BearerAuth
 // @Router /auth/works/{work_id} [delete]
-func (wc *WorkController) DeleteWork(c echo.Context) error {
+func (wc *WorkController) DeleteWork(c *echo.Context) error {
 	user := c.Get("user").(*jwt.Token)
 	claims := user.Claims.(*schema.JWTCustomClaims)
 	userID, err := uuid.Parse(claims.UserID)
@@ -331,7 +331,7 @@ func (wc *WorkController) DeleteWork(c echo.Context) error {
 	return c.NoContent(http.StatusNoContent)
 }
 
-func handleWorkError(c echo.Context, err error) error {
+func handleWorkError(c *echo.Context, err error) error {
 	var httpErr *echo.HTTPError
 	if errors.As(err, &httpErr) {
 		return httpErr
@@ -387,7 +387,7 @@ func handleWorkError(c echo.Context, err error) error {
 	case errors.Is(err, domainerrors.ErrFailedToDeleteAsset):
 		return echo.NewHTTPError(http.StatusInternalServerError, "アセットの削除に失敗しました")
 	default:
-		c.Logger().Error("Work error:", err)
+		c.Logger().Error("Work error", "error", err)
 		return echo.NewHTTPError(http.StatusInternalServerError, "サーバーエラーが発生しました")
 	}
 }

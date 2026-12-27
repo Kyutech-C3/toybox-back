@@ -6,7 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/schema"
 	"github.com/simesaba80/toybox-back/internal/usecase"
@@ -35,7 +35,7 @@ func NewTagController(tagUsecase usecase.ITagUseCase) *TagController {
 // @Failure 500 {object} echo.HTTPError
 // @Security BearerAuth
 // @Router /auth/tags [post]
-func (tc *TagController) CreateTag(c echo.Context) error {
+func (tc *TagController) CreateTag(c *echo.Context) error {
 	var input schema.CreateTagInput
 	if err := c.Bind(&input); err != nil {
 		return handleTagError(c, domainerrors.ErrInvalidRequestBody)
@@ -61,7 +61,7 @@ func (tc *TagController) CreateTag(c echo.Context) error {
 // @Failure 400 {object} echo.HTTPError
 // @Failure 500 {object} echo.HTTPError
 // @Router /tags [get]
-func (tc *TagController) GetAllTags(c echo.Context) error {
+func (tc *TagController) GetAllTags(c *echo.Context) error {
 	rawUser := c.Get("user")
 	var userID uuid.UUID
 	if rawUser == nil {
@@ -85,7 +85,7 @@ func (tc *TagController) GetAllTags(c echo.Context) error {
 	return c.JSON(http.StatusOK, schema.ToTagListResponse(tags))
 }
 
-func handleTagError(c echo.Context, err error) error {
+func handleTagError(c *echo.Context, err error) error {
 	var httpErr *echo.HTTPError
 	if errors.As(err, &httpErr) {
 		return httpErr
@@ -105,7 +105,7 @@ func handleTagError(c echo.Context, err error) error {
 	case errors.Is(err, domainerrors.ErrFailedToCheckTagExists):
 		return echo.NewHTTPError(http.StatusInternalServerError, "タグの重複確認に失敗しました")
 	default:
-		c.Logger().Error("Tag error:", err)
+		c.Logger().Error("Tag error", "error", err)
 		return echo.NewHTTPError(http.StatusInternalServerError, "サーバーエラーが発生しました")
 	}
 }

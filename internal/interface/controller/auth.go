@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/infrastructure/config"
 	"github.com/simesaba80/toybox-back/internal/interface/schema"
@@ -31,7 +31,7 @@ func NewAuthController(authUsecase usecase.IAuthUsecase) *AuthController {
 // @Success 200 {object} schema.GetDiscordAuthURLResponse
 // @Failure 500 {object} echo.HTTPError
 // @Router /auth/discord [get]
-func (ac *AuthController) GetDiscordAuthURL(c echo.Context) error {
+func (ac *AuthController) GetDiscordAuthURL(c *echo.Context) error {
 	authURL, err := ac.authUsecase.GetDiscordAuthURL(c.Request().Context())
 	if err != nil {
 		return handleAuthError(c, err)
@@ -50,14 +50,14 @@ func (ac *AuthController) GetDiscordAuthURL(c echo.Context) error {
 // @Failure 500 {object} echo.HTTPError
 // @Router /auth/discord/callback [get]
 // @Param code query string true "Discord code"
-func (ac *AuthController) AuthenticateUser(c echo.Context) error {
+func (ac *AuthController) AuthenticateUser(c *echo.Context) error {
 	code := c.QueryParam("code")
 	if code == "" {
 		return echo.NewHTTPError(http.StatusBadRequest, "code is required")
 	}
 	appToken, refreshToken, err := ac.authUsecase.AuthenticateUser(c.Request().Context(), code)
 	if err != nil {
-		c.Logger().Error("Failed to authenticate user: %w", err)
+		c.Logger().Error("Failed to authenticate user", "error", err)
 		return handleAuthError(c, err)
 	}
 	maxAge := int(time.Until(refreshToken.ExpiredAt).Seconds())
@@ -100,7 +100,7 @@ func (ac *AuthController) AuthenticateUser(c echo.Context) error {
 // @Failure 400 {object} echo.HTTPError
 // @Failure 500 {object} echo.HTTPError
 // @Router /auth/refresh [post]
-func (ac *AuthController) RegenerateToken(c echo.Context) error {
+func (ac *AuthController) RegenerateToken(c *echo.Context) error {
 	cookie, err := c.Cookie("refresh_token")
 	if err != nil {
 		c.Logger().Error("Refresh token is required")
@@ -151,7 +151,7 @@ func (ac *AuthController) RegenerateToken(c echo.Context) error {
 // @Success 200
 // @Failure 400 {object} echo.HTTPError
 // @Router /auth/logout [post]
-func (ac *AuthController) Logout(c echo.Context) error {
+func (ac *AuthController) Logout(c *echo.Context) error {
 	cookie, err := c.Cookie("refresh_token")
 	if err != nil {
 		// Cookieがない場合でもログアウト成功として扱う
@@ -193,7 +193,7 @@ func (ac *AuthController) Logout(c echo.Context) error {
 	return c.NoContent(http.StatusOK)
 }
 
-func handleAuthError(c echo.Context, err error) error {
+func handleAuthError(c *echo.Context, err error) error {
 	var httpErr *echo.HTTPError
 	if errors.As(err, &httpErr) {
 		return httpErr
@@ -215,7 +215,7 @@ func handleAuthError(c echo.Context, err error) error {
 	case errors.Is(err, domainerrors.ErrFailedToCreateUser):
 		return echo.NewHTTPError(http.StatusInternalServerError, "ユーザーの作成に失敗しました")
 	default:
-		c.Logger().Error("Auth error:", err)
+		c.Logger().Error("Auth error", "error", err)
 		return echo.NewHTTPError(http.StatusInternalServerError, "Internal server error")
 	}
 }

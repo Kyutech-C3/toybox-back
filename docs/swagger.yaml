@@ -2,7 +2,8 @@ basePath: /
 definitions:
   echo.HTTPError:
     properties:
-      message: {}
+      message:
+        type: string
     type: object
   github_com_simesaba80_toybox-back_internal_interface_schema.AssetResponse:
     properties:

@@ -12,8 +12,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 	"github.com/simesaba80/toybox-back/internal/domain/entity"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/controller"
@@ -200,7 +200,7 @@ func TestUserController_GetCurrentUser(t *testing.T) {
 			})
 
 			userController := controller.NewUserController(mockUsecase)
-			e.GET("/auth/users/me", func(c echo.Context) error {
+			e.GET("/auth/users/me", func(c *echo.Context) error {
 				c.Set("user", token)
 				return userController.GetCurrentUser(c)
 			})
@@ -456,7 +456,7 @@ func TestUserController_UpdateUser(t *testing.T) {
 			})
 
 			userController := controller.NewUserController(mockUsecase)
-			e.PATCH("/auth/user", func(c echo.Context) error {
+			e.PATCH("/auth/user", func(c *echo.Context) error {
 				c.Set("user", token)
 				return userController.UpdateUser(c)
 			})
@@ -488,10 +488,10 @@ func TestUserController_UpdateUser_BodyLimitWithoutContentLength(t *testing.T) {
 		UserID: uuid.NewString(),
 	})
 
-	e.PATCH("/auth/user", func(c echo.Context) error {
+	e.PATCH("/auth/user", func(c *echo.Context) error {
 		c.Set("user", token)
 		return userController.UpdateUser(c)
-	}, middleware.BodyLimit("1KiB"))
+	}, middleware.BodyLimit(1024)) // 1KiB
 
 	req := newUpdateUserRequest(t, nil, &updateUserAvatar{filename: "avatar.png", content: bytes.Repeat([]byte("a"), 8*1024)})
 	req.ContentLength = -1

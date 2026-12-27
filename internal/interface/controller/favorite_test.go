@@ -8,7 +8,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	domainerrors "github.com/simesaba80/toybox-back/internal/domain/errors"
 	"github.com/simesaba80/toybox-back/internal/interface/controller"
 	"github.com/simesaba80/toybox-back/internal/interface/controller/mock"
@@ -122,7 +122,7 @@ func TestFavoriteController_CreateFavorite(t *testing.T) {
 
 			favoriteController := controller.NewFavoriteController(mockUsecase)
 
-			e.POST("/auth/works/:work_id/favorite", func(c echo.Context) error {
+			e.POST("/auth/works/:work_id/favorite", func(c *echo.Context) error {
 				token := jwt.NewWithClaims(jwt.SigningMethodHS256, &schema.JWTCustomClaims{
 					UserID: tt.userID,
 				})
@@ -224,7 +224,7 @@ func TestFavoriteController_DeleteFavorite(t *testing.T) {
 
 			favoriteController := controller.NewFavoriteController(mockUsecase)
 
-			e.DELETE("/auth/works/:work_id/favorite", func(c echo.Context) error {
+			e.DELETE("/auth/works/:work_id/favorite", func(c *echo.Context) error {
 				token := jwt.NewWithClaims(jwt.SigningMethodHS256, &schema.JWTCustomClaims{
 					UserID: tt.userID,
 				})
@@ -311,7 +311,7 @@ func TestFavoriteController_CountFavoritesByWorkID(t *testing.T) {
 
 			favoriteController := controller.NewFavoriteController(mockUsecase)
 
-			e.GET("/works/:work_id/favorite", func(c echo.Context) error {
+			e.GET("/works/:work_id/favorite", func(c *echo.Context) error {
 				return favoriteController.CountFavoritesByWorkID(c)
 			})
 
@@ -426,7 +426,7 @@ func TestFavoriteController_IsFavorite(t *testing.T) {
 
 			favoriteController := controller.NewFavoriteController(mockUsecase)
 
-			e.GET("/auth/works/:work_id/favorite/is-favorite", func(c echo.Context) error {
+			e.GET("/auth/works/:work_id/favorite/is-favorite", func(c *echo.Context) error {
 				token := jwt.NewWithClaims(jwt.SigningMethodHS256, &schema.JWTCustomClaims{
 					UserID: tt.userID,
 				})

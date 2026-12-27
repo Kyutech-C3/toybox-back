@@ -4,15 +4,15 @@ import (
 	"net/http"
 
 	"github.com/golang-jwt/jwt/v5"
-	echojwt "github.com/labstack/echo-jwt/v4"
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	echojwt "github.com/labstack/echo-jwt/v5"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 	"github.com/simesaba80/toybox-back/internal/infrastructure/config"
 	"github.com/simesaba80/toybox-back/internal/infrastructure/external/proxy"
 	"github.com/simesaba80/toybox-back/internal/interface/controller"
 	"github.com/simesaba80/toybox-back/internal/interface/schema"
 	"github.com/simesaba80/toybox-back/pkg/echovalidator"
-	echoSwagger "github.com/swaggo/echo-swagger"
+	echoSwagger "github.com/swaggo/echo-swagger/v2"
 )
 
 type Router struct {
@@ -41,7 +41,7 @@ func NewRouter(e *echo.Echo, uc *controller.UserController, wc *controller.WorkC
 
 func (r *Router) Setup() *echo.Echo {
 	r.echo.Validator = echovalidator.NewValidator()
-	r.echo.Use(middleware.Logger())
+	r.echo.Use(middleware.RequestLogger())
 	r.echo.Use(middleware.Recover())
 	r.echo.Use(middleware.CORSWithConfig(middleware.CORSConfig{
 		AllowOrigins:     config.FRONTEND_URL,
@@ -52,7 +52,7 @@ func (r *Router) Setup() *echo.Echo {
 
 	r.echo.GET("/swagger/*", echoSwagger.WrapHandler)
 
-	r.echo.GET("/health", func(c echo.Context) error {
+	r.echo.GET("/health", func(c *echo.Context) error {
 		return c.JSON(200, map[string]string{"status": "ok"})
 	})
 
@@ -79,11 +79,11 @@ func (r *Router) Setup() *echo.Echo {
 
 	// Work
 	optionalConfig := echojwt.Config{
-		NewClaimsFunc: func(c echo.Context) jwt.Claims {
+		NewClaimsFunc: func(c *echo.Context) jwt.Claims {
 			return new(schema.JWTCustomClaims)
 		},
 		SigningKey: []byte(config.TOKEN_SECRET),
-		Skipper: func(c echo.Context) bool {
+		Skipper: func(c *echo.Context) bool {
 			authHeader := c.Request().Header.Get("Authorization")
 			return authHeader == ""
 		},
@@ -105,7 +105,7 @@ func (r *Router) Setup() *echo.Echo {
 	r.echo.GET("/tags", r.TagController.GetAllTags, echojwt.WithConfig(optionalConfig))
 
 	config := echojwt.Config{
-		NewClaimsFunc: func(c echo.Context) jwt.Claims {
+		NewClaimsFunc: func(c *echo.Context) jwt.Claims {
 			return new(schema.JWTCustomClaims)
 		},
 		SigningKey: []byte(config.TOKEN_SECRET),
@@ -114,7 +114,7 @@ func (r *Router) Setup() *echo.Echo {
 	e.Use(echojwt.WithConfig(config))
 
 	// User
-	e.PATCH("/users", r.UserController.UpdateUser, middleware.BodyLimit("5MiB"))
+	e.PATCH("/users", r.UserController.UpdateUser, middleware.BodyLimit(5*1024*1024)) // 5MiB
 	e.GET("/users/me", r.UserController.GetCurrentUser)
 
 	// Work
@@ -123,7 +123,7 @@ func (r *Router) Setup() *echo.Echo {
 	e.DELETE("/works/:work_id", r.WorkController.DeleteWork)
 
 	// Asset
-	e.POST("/works/asset", r.AssetController.UploadAsset, middleware.BodyLimit("2GiB"))
+	e.POST("/works/asset", r.AssetController.UploadAsset, middleware.BodyLimit(2*1024*1024*1024)) // 2GiB
 
 	// Favorite
 	e.GET("/works/:work_id/favorite/is-favorite", r.FavoriteController.IsFavorite)
